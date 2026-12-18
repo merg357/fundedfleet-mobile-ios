@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>FundedFleet Mobile</title>
+<style>
+:root{--bg:#0b1017;--panel:#141b28;--panel2:#1a2334;--line:#26314a;--ink:#eef2f8;--mut:#93a1b5;--acc:#3ecf7a;--acc2:#ffb02e;--ok:#3ecf7a;--warn:#ffb02e;--bad:#ff5a5a;--radius:14px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.45}
+header{position:sticky;top:0;z-index:30;background:linear-gradient(180deg,#0d1420,#0b1017);border-bottom:1px solid var(--line);padding:12px 14px;display:flex;align-items:center;gap:10px}
+header .ttl{font-size:19px;font-weight:800;letter-spacing:.2px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .sub{font-size:12px;color:var(--mut);font-weight:600}
+#btnBack{background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:8px 13px;font-size:15px;font-weight:700;display:none}
+main{padding:14px 14px 90px;max-width:760px;margin:0 auto}
+.view{display:none}.view.on{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin:0 0 12px}
+.card h3{margin:0 0 8px;font-size:16px}
+.mut{color:var(--mut)} .small{font-size:13px} .tiny{font-size:11.5px}
+.big{font-size:30px;font-weight:800;letter-spacing:.2px}
+button{font-family:inherit;cursor:pointer}
+.btn{background:var(--acc);color:#0b1017;border:none;border-radius:11px;padding:12px 16px;font-size:15.5px;font-weight:800;width:100%}
+.btn.acc2{background:var(--acc2);color:#0b1017}
+.btn.ghost{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+.btn.sm{width:auto;padding:8px 13px;font-size:14px}
+.btn:disabled{opacity:.45}
+.row{display:flex;gap:8px}.row>*{flex:1}
+label{display:block;font-size:12.5px;font-weight:700;color:var(--mut);margin:10px 0 4px;text-transform:uppercase;letter-spacing:.4px}
+input,select,textarea{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:11px 12px;font-size:16px;font-family:inherit}
+textarea{min-height:84px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:0}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:6px 0}
+.chip{background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:7px 13px;font-size:13.5px;font-weight:700}
+.chip.on{background:var(--acc);color:#0b1017;border-color:var(--acc)}
+.item{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:13px 14px;margin:0 0 10px;text-align:left;width:100%;color:var(--ink)}
+.item .t{font-weight:800;font-size:16px}
+.item .d{color:var(--mut);font-size:13px;margin-top:2px}
+.badge{display:inline-block;border-radius:999px;padding:2.5px 10px;font-size:12px;font-weight:800;vertical-align:middle}
+.badge.ok{background:rgba(62,207,122,.16);color:var(--ok)}
+.badge.warn{background:rgba(255,176,46,.16);color:var(--warn)}
+.badge.bad{background:rgba(255,90,90,.16);color:var(--bad)}
+.badge.dim{background:var(--panel2);color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.4px}
+canvas.pv{width:100%;height:auto;background:#fff;border-radius:10px;display:block}
+.kv{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.kv b{text-align:right}
+.check{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.check input{width:22px;height:22px;flex:none;margin:0}
+nav#tabs{position:fixed;left:0;right:0;bottom:0;background:#0d1420;border-top:1px solid var(--line);display:flex;z-index:30}
+nav#tabs button{flex:1;background:none;border:none;color:var(--mut);padding:11px 2px 13px;font-size:12.5px;font-weight:700}
+nav#tabs button.on{color:var(--acc)}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:#222e44;color:var(--ink);border:1px solid var(--line);padding:11px 18px;border-radius:999px;font-size:14px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:92vw;text-align:center}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.notice{border-left:4px solid var(--warn);background:rgba(255,176,46,.08);padding:10px 12px;border-radius:8px;font-size:13.5px;margin:10px 0}
+.good{border-left-color:var(--ok);background:rgba(62,207,122,.08)}
+a{color:var(--acc)}
+.seg{display:flex;background:var(--panel2);border:1px solid var(--line);border-radius:11px;overflow:hidden}
+.seg button{flex:1;background:none;border:none;color:var(--mut);padding:10px 4px;font-weight:800;font-size:14px}
+.seg button.on{background:var(--acc);color:#0b1017}
+</style>
+</head>
+<body>
+<header>
+  <button id="btnBack" type="button">‹ Back</button>
+  <div style="flex:1;min-width:0"><div class="ttl" id="hdrTitle">FundedFleet Mobile</div><div class="sub" id="hdrSub"></div></div>
+</header>
+<main id="main">
+<div id="toast"></div>
+<script>
+"use strict";
+const SLUG = "fundedfleet-mobile";
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money = n => (n < 0 ? "-$" : "$") + Math.abs(Math.round(n)).toLocaleString("en-US");
+const money2 = n => (n < 0 ? "-$" : "$") + Math.abs(n).toLocaleString("en-US", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+function toast(msg, ms) {
+  const t = $("toast"); t.textContent = msg; t.classList.add("on");
+  clearTimeout(window.__toastT); window.__toastT = setTimeout(() => t.classList.remove("on"), ms || 2400);
+}
+/* ---------- storage ---------- */
+function loadJSON(key, fallback) {
+  try { const v = localStorage.getItem(SLUG + "_" + key); return v ? JSON.parse(v) : fallback; }
+  catch (e) { return fallback; }
+}
+function saveJSON(key, val) { try { localStorage.setItem(SLUG + "_" + key, JSON.stringify(val)); } catch (e) {} }
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+/* ---------- navigation ---------- */
+let __view = "home", __stack = [];
+window.__curView = "home";
+function show(name, push) {
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("on"));
+  const el = $("view-" + name);
+  if (el) el.classList.add("on");
+  if (push && __view !== name) __stack.push(__view);
+  __view = name; window.__curView = name;
+  const sub = name !== "home";
+  $("btnBack").style.display = sub ? "block" : "none";
+  document.querySelectorAll("nav#tabs button").forEach(b => b.classList.toggle("on", b.dataset.view === name));
+  try { if (window.AndroidBridge && AndroidBridge.setSubScreen) AndroidBridge.setSubScreen(sub); } catch (e) {}
+  window.scrollTo(0, 0);
+  if (window.__onShow) window.__onShow(name);
+}
+function goBack() {
+  const prev = __stack.pop();
+  if (prev) show(prev, false); else show("home", false);
+}
+window.PRBack = goBack;
+$("btnBack").addEventListener("click", goBack);
+/* ---------- bridges (native when present; recorded for QC in a browser) ---------- */
+window.__exports = [];
+function bridgeRec(kind, name, data) { window.__exports.push({kind, name, data}); window.__lastExport = {kind, name, data}; }
+const FB = () => (window.ForgeBridge || null);
+function exportPng(canvas, name) {
+  const url = canvas.toDataURL("image/png");
+  const b64 = url.split(",")[1];
+  bridgeRec("png", name, url);
+  const fb = FB(); if (fb && fb.savePng) fb.savePng(b64, name); else toast("Saved " + name);
+}
+function shareCanvas(canvas, name, text) {
+  const url = canvas.toDataURL("image/png");
+  bridgeRec("sharePng", name, url);
+  const fb = FB(); if (fb && fb.sharePng) fb.sharePng(url.split(",")[1], name, text || "");
+}
+function exportPdfPages(canvases, name, wIn, hIn) {
+  const pages = canvases.map(c => c.toDataURL("image/png").split(",")[1]);
+  bridgeRec("pdfMulti", name, {pages: pages.length, wIn, hIn, first: canvases[0].toDataURL("image/png")});
+  const fb = FB(); if (fb && fb.savePdfMulti) fb.savePdfMulti(JSON.stringify(pages), name, wIn, hIn); else toast("Saved " + name);
+}
+function exportPdfExact(canvas, name, wIn, hIn) {
+  const url = canvas.toDataURL("image/png");
+  bridgeRec("pdfExact", name, {wIn, hIn, img: url});
+  const fb = FB(); if (fb && fb.savePdfExact) fb.savePdfExact(url.split(",")[1], name, wIn, hIn); else toast("Saved " + name);
+}
+function exportText(text, name) {
+  bridgeRec("text", name, text);
+  const fb = FB(); if (fb && fb.saveText) fb.saveText(text, name); else toast("Saved " + name);
+}
+function shareText(text, subject) {
+  bridgeRec("shareText", subject || "", text);
+  const fb = FB(); if (fb && fb.shareText) fb.shareText(text, subject || "");
+}
+function openExt(url) {
+  bridgeRec("url", url, url);
+  try { if (window.AndroidBridge && AndroidBridge.openUrl) { AndroidBridge.openUrl(url); return; } } catch (e) {}
+  window.open(url, "_blank");
+}
+window.__onForgeResult = (action, ok) => { if (!ok) toast("That export did not finish — try again"); };
+/* ---------- fleet review gate (REVIEW-GATE-STANDARD, canonical) ----------
+   Fires from a success moment only, after the 3rd completed core action,
+   at most once per 30 days, at most twice lifetime. */
+const XP_SEEN = SLUG + "_xp_sessions", XP_LAST = SLUG + "_xp_last", XP_SHOWN = SLUG + "_xp_shown", XP_COUNT = SLUG + "_xp_count";
+const XP = {
+  sessions: 0,
+  init() {
+    try { this.sessions = (parseInt(localStorage.getItem(XP_SEEN) || "0", 10) || 0) + 1; localStorage.setItem(XP_SEEN, String(this.sessions)); }
+    catch (e) { this.sessions = 2; }
+  },
+  count() { try { return parseInt(localStorage.getItem(XP_COUNT) || "0", 10) || 0; } catch (e) { return 0; } },
+  eligible() {
+    try {
+      if (this.count() < 3) return false;
+      if ((parseInt(localStorage.getItem(XP_SHOWN) || "0", 10) || 0) >= 2) return false;
+      const last = parseInt(localStorage.getItem(XP_LAST) || "0", 10) || 0;
+      if (last && Date.now() - last < 30 * 24 * 3600 * 1000) return false;
+    } catch (e) { return false; }
+    return true;
+  },
+  success() {
+    try { localStorage.setItem(XP_COUNT, String(this.count() + 1)); } catch (e) {}
+    if (!this.eligible()) return;
+    if (!(window.ReviewBridge && ReviewBridge.requestReview)) return;
+    try {
+      localStorage.setItem(XP_LAST, String(Date.now()));
+      localStorage.setItem(XP_SHOWN, String((parseInt(localStorage.getItem(XP_SHOWN) || "0", 10) || 0) + 1));
+    } catch (e) {}
+    try { ReviewBridge.requestReview(); } catch (e) {}
+  }
+};
+XP.init();
+</script>
+<section class="view" id="view-home">
+  <div class="hero">
+    <div class="k">Prop firm account tracker</div>
+    <h2>Know your floor before the market tells you.</h2>
+    <p>Track up to five evaluation and funded accounts: trailing, static and locking drawdown floors, room remaining, consistency checks and a fees-versus-payouts ledger. End-of-day manual entry — no broker login, no trading, everything on this device.</p>
+    <div class="row"><button class="btn acc" data-act="new-acct">+ Add account</button><button class="btn ghost" data-act="go-help">How the floors work</button></div>
+  </div>
+  <div id="fleet"></div>
+  <h3 class="sec">Your accounts</h3>
+  <div id="acct-list"></div>
+  <p class="tiny">Presets are starting points only — firms change rules. Verify every number against your firm's current rulebook. This app tracks an end-of-day record; it is not a live guard and never places trades.</p>
+</section>
+
+<section class="view" id="view-acct">
+  <div id="acct-detail"></div>
+</section>
+
+<section class="view" id="view-edit">
+  <h3 class="sec" id="edit-title">New account</h3>
+  <label class="fld">Start from a preset (fills the rule fields — edit freely)
+    <select id="f-preset">
+      <option value="">— custom / blank —</option>
+      <option value="topstep50">Topstep 50K Combine</option>
+      <option value="apex50">Apex 50K</option>
+      <option value="mff50">MyFundedFutures 50K</option>
+      <option value="tradeday50">TradeDay 50K</option>
+      <option value="tpt50">Take Profit Trader 50K</option>
+      <option value="ftmo50">FTMO 50K 2-Step</option>
+    </select></label>
+  <p class="tiny" id="preset-warn" style="display:none"></p>
+  <label class="fld">Account name<input id="f-name" type="text" placeholder="e.g. Combine #1"></label>
+  <label class="fld">Firm<input id="f-firm" type="text" placeholder="e.g. Topstep"></label>
+  <div class="grid2">
+    <label class="fld">Starting balance ($)<input id="f-start" type="number" step="0.01"></label>
+    <label class="fld">Profit target ($)<input id="f-target" type="number" step="0.01"></label>
+    <label class="fld">Max drawdown ($)<input id="f-maxdd" type="number" step="0.01"></label>
+    <label class="fld">Daily loss limit ($, 0 = none)<input id="f-daily" type="number" step="0.01"></label>
+    <label class="fld">Floor type
+      <select id="f-floor"><option value="lock">EOD Trailing — Locks at start</option><option value="trail">EOD Trailing</option><option value="static">Static</option></select></label>
+    <label class="fld">Consistency cap (%, 0 = none)<input id="f-cap" type="number" step="1"></label>
+    <label class="fld">Minimum trading days<input id="f-mindays" type="number" step="1"></label>
+  </div>
+  <div class="row"><button class="btn acc" data-act="save-acct">Save account</button><button class="btn ghost" data-act="back">Cancel</button></div>
+  <div id="edit-danger"></div>
+</section>
+
+<section class="view" id="view-help">
+  <h3 class="sec">How the floors work</h3>
+  <div class="card">
+    <p><b>Static floor</b> = starting balance − max drawdown. It never moves.</p>
+    <p><b>EOD Trailing floor</b> = highest end-of-day balance − max drawdown. It follows your peak up and never comes back down.</p>
+    <p><b>EOD Trailing — Locks at start</b> = the trailing floor, capped at the starting balance: once the floor reaches your start, it stops rising.</p>
+    <p><b>Room remaining</b> = current balance − floor. At zero or below, the account reads BREACHED.</p>
+    <p><b>Consistency rule</b>: when a firm caps any single day at X% of total profit, the total profit you need before a payout is best day ÷ cap. FundedFleet shows that required-profit figure whenever a cap is set.</p>
+    <p><b>Daily loss check</b>: each end-of-day entry is compared with the previous balance; if the day's drop passes your daily loss limit, the entry is flagged.</p>
+  </div>
+  <div class="card">
+    <p><b>Honest limits.</b> Floors here are computed from end-of-day balances you type in. Some firms trail intraday, on open equity, or on a different clock — Apex's trailing threshold, for example, is an intraday-style threshold, so treat its preset as an approximation and check the firm's rulebook. This app is a record-keeping tool: not financial advice, not affiliated with any firm named in a preset, and it cannot protect an account in real time.</p>
+  </div>
+  <button class="btn ghost" data-act="back">Back</button>
+</section>
+
+<style>
+.stat b.good{color:var(--good)} .stat b.bad{color:var(--bad)} .stat b.warn{color:var(--warn)}
+.pill.good{background:#123324;color:#7fe6a8} .pill.bad{background:#3a1620;color:#ff9db1}
+.acct{cursor:pointer} .eodlist{margin-top:10px}
+.eodrow{display:flex;justify-content:space-between;gap:8px;padding:7px 2px;border-top:1px solid var(--line);font-size:13.5px}
+.eodrow .good{color:var(--good)} .eodrow .bad{color:var(--bad)}
+</style>
+<nav id="tabs">
+  <button type="button" data-view="home" class="on">Fleet</button>
+  <button type="button" data-view="help">Floors</button>
+</nav>
+
+</main>
+<script>
+"use strict";
+/* FundedFleet Mobile — faithful port of the FundedFleet workbook
+   (Mergify Digital, $24.99) account math:
+   floor: Static = start − maxDD · EOD Trailing = peak − maxDD ·
+   EOD Trailing-Lock = min(peak − maxDD, start).
+   verdict: room ≤ 0 BREACHED · progress ≥ 1 TARGET HIT · else ACTIVE.
+   consistency required profit = bestDay / cap. */
+var PRESETS = {
+  topstep50: { name: "Combine #1", firm: "Topstep", start: 50000, target: 3000, maxDD: 2000, daily: 0, floor: "lock", cap: 0, minDays: 5, warn: "" },
+  apex50: { name: "Apex #1", firm: "Apex", start: 50000, target: 3000, maxDD: 2500, daily: 0, floor: "trail", cap: 30, minDays: 7, warn: "Apex's trailing threshold trails INTRADAY in the firm's own rules — this app's end-of-day figure is an approximation. Check the current Apex rulebook." },
+  mff50: { name: "MFF #1", firm: "MyFundedFutures", start: 50000, target: 3000, maxDD: 2000, daily: 0, floor: "lock", cap: 0, minDays: 0, warn: "" },
+  tradeday50: { name: "TradeDay #1", firm: "TradeDay", start: 50000, target: 3000, maxDD: 2000, daily: 0, floor: "lock", cap: 0, minDays: 0, warn: "" },
+  tpt50: { name: "TPT #1", firm: "Take Profit Trader", start: 50000, target: 3000, maxDD: 2000, daily: 0, floor: "lock", cap: 0, minDays: 0, warn: "" },
+  ftmo50: { name: "FTMO #1", firm: "FTMO", start: 50000, target: 5000, maxDD: 5000, daily: 2500, floor: "static", cap: 0, minDays: 4, warn: "" }
+};
+var FLOOR_NAMES = { static: "Static", trail: "EOD Trailing", lock: "EOD Trailing — Locks at start" };
+
+function seedAccounts() {
+  return [
+    { id: "a1", name: "Combine #1", firm: "Topstep", start: 50000, target: 3000, maxDD: 2000, daily: 0, floor: "lock", cap: 0, minDays: 5,
+      current: 51240, peak: 51480, bestDay: 940,
+      eod: [50420, 50180, 50960, 50740, 51120, 50880, 51480, 51240].map(function (b, i) { return { date: "2026-12-0" + (i + 1), balance: b }; }),
+      ledger: [{ date: "2026-11-28", kind: "fee", label: "Evaluation fee", amount: 149 }, { date: "2026-12-05", kind: "fee", label: "Data / platform", amount: 35 }] },
+    { id: "a2", name: "Apex #1", firm: "Apex", start: 50000, target: 3000, maxDD: 2500, daily: 0, floor: "trail", cap: 30, minDays: 7,
+      current: 49875, peak: 50620, bestDay: 1180,
+      eod: [50310, 49880, 50140, 50620, 50240, 49980, 50120, 49875].map(function (b, i) { return { date: "2026-12-0" + (i + 1), balance: b }; }),
+      ledger: [{ date: "2026-11-30", kind: "fee", label: "Evaluation fee", amount: 169 }] }
+  ];
+}
+var accts = loadJSON("accounts", null);
+if (!accts) { accts = seedAccounts(); saveJSON("accounts", accts); }
+var curId = null, editId = null;
+
+function floorOf(a) {
+  if (a.floor === "static") return a.start - a.maxDD;
+  if (a.floor === "trail") return a.peak - a.maxDD;
+  return Math.min(a.peak - a.maxDD, a.start); /* lock */
+}
+function roomOf(a) { return a.current - floorOf(a); }
+function progressOf(a) { return a.target > 0 ? (a.current - a.start) / a.target : 0; }
+function verdictOf(a) {
+  if (roomOf(a) <= 0) return "BREACHED";
+  if (progressOf(a) >= 1) return "TARGET HIT";
+  return "ACTIVE";
+}
+function requiredProfit(a) { return a.cap > 0 ? a.bestDay / (a.cap / 100) : 0; }
+var fmt = money2;
+function feesOf(a) { return a.ledger.filter(function (l) { return l.kind === "fee"; }).reduce(function (s, l) { return s + l.amount; }, 0); }
+function payoutsOf(a) { return a.ledger.filter(function (l) { return l.kind === "payout"; }).reduce(function (s, l) { return s + l.amount; }, 0); }
+function byId(id) { return accts.filter(function (a) { return a.id === id; })[0]; }
+
+function renderHome() {
+  var fees = accts.reduce(function (s, a) { return s + feesOf(a); }, 0);
+  var pays = accts.reduce(function (s, a) { return s + payoutsOf(a); }, 0);
+  var net = pays - fees;
+  var tightest = null;
+  accts.forEach(function (a) { var r = roomOf(a); if (tightest === null || r < tightest) tightest = r; });
+  document.getElementById("fleet").innerHTML =
+    '<div class="statgrid">' +
+    '<div class="stat"><b>' + accts.length + " / 5</b><span>accounts tracked</span></div>" +
+    '<div class="stat"><b>' + fmt(fees) + '</b><span>total fees in</span></div>' +
+    '<div class="stat"><b>' + fmt(pays) + '</b><span>total payouts out</span></div>' +
+    '<div class="stat"><b class="' + (net >= 0 ? "good" : "bad") + '">' + fmt(net) + '</b><span>net fleet position</span></div>' +
+    (tightest !== null ? '<div class="stat"><b class="' + (tightest <= 0 ? "bad" : tightest < 500 ? "warn" : "good") + '">' + fmt(tightest) + '</b><span>tightest room remaining</span></div>' : "") +
+    "</div>";
+  var el = document.getElementById("acct-list");
+  if (!accts.length) { el.innerHTML = '<div class="card"><p>No accounts yet. Add your first evaluation or funded account — presets cover the common 50K rule sets, and every field stays editable.</p></div>'; return; }
+  el.innerHTML = accts.map(function (a) {
+    var v = verdictOf(a), room = roomOf(a), prog = Math.round(progressOf(a) * 100);
+    return '<div class="card acct" data-open="' + a.id + '"><div class="row" style="justify-content:space-between"><b>' + esc(a.name) + '</b><span class="pill ' + (v === "BREACHED" ? "bad" : v === "TARGET HIT" ? "good" : "") + '">' + v + '</span></div>' +
+      '<p class="tiny">' + esc(a.firm) + " · " + FLOOR_NAMES[a.floor] + " · floor " + fmt(floorOf(a)) + "</p>" +
+      '<div class="meter"><i style="width:' + Math.max(0, Math.min(100, prog)) + '%"></i></div>' +
+      '<p class="tiny">Balance ' + fmt(a.current) + " · Room " + fmt(room) + " · Target " + prog + "% · " + a.eod.length + " days logged</p></div>";
+  }).join("");
+  Array.prototype.forEach.call(el.querySelectorAll("[data-open]"), function (c) {
+    c.addEventListener("click", function () { openAcct(c.getAttribute("data-open")); });
+  });
+}
+
+function openAcct(id) {
+  curId = id; var a = byId(id); if (!a) return;
+  var v = verdictOf(a), room = roomOf(a), req = requiredProfit(a);
+  var lastDay = a.eod.length ? a.eod[a.eod.length - 1] : null;
+  var prevBal = a.eod.length > 1 ? a.eod[a.eod.length - 2].balance : a.start;
+  var dayPnl = lastDay ? lastDay.balance - prevBal : 0;
+  var dailyFlag = a.daily > 0 && dayPnl < 0 && Math.abs(dayPnl) > a.daily;
+  var h = '<button class="btn ghost" data-act="back">← Fleet</button>' +
+    '<div class="card"><div class="row" style="justify-content:space-between"><b style="font-size:19px">' + esc(a.name) + '</b><span class="pill ' + (v === "BREACHED" ? "bad" : v === "TARGET HIT" ? "good" : "") + '">' + v + '</span></div>' +
+    '<p class="tiny">' + esc(a.firm) + " · started " + fmt(a.start) + " · " + FLOOR_NAMES[a.floor] + "</p>" +
+    '<div class="statgrid">' +
+    '<div class="stat"><b>' + fmt(a.current) + '</b><span>current balance</span></div>' +
+    '<div class="stat"><b>' + fmt(floorOf(a)) + '</b><span>floor (breach line)</span></div>' +
+    '<div class="stat"><b class="' + (room <= 0 ? "bad" : room < 500 ? "warn" : "good") + '">' + fmt(room) + '</b><span>room remaining</span></div>' +
+    '<div class="stat"><b>' + fmt(a.peak) + '</b><span>peak EOD balance</span></div>' +
+    '<div class="stat"><b>' + Math.round(progressOf(a) * 100) + '%</b><span>of profit target ' + fmt(a.target) + "</span></div>" +
+    '<div class="stat"><b>' + a.eod.length + (a.minDays ? " / " + a.minDays : "") + '</b><span>trading days logged</span></div>' +
+    '<div class="stat"><b>' + fmt(a.bestDay) + '</b><span>best single day</span></div>' +
+    (a.cap > 0 ? '<div class="stat"><b>' + fmt(req) + '</b><span>profit needed for payout (best day ÷ ' + a.cap + '% cap)</span></div>' : "") +
+    (a.daily > 0 ? '<div class="stat"><b class="' + (dailyFlag ? "bad" : "") + '">' + fmt(dayPnl) + '</b><span>last day P&amp;L vs ' + fmt(a.daily) + " daily limit" + (dailyFlag ? " — OVER" : "") + "</span></div>" : "") +
+    "</div>" +
+    '<div class="row"><button class="btn ghost" data-act="edit-acct">Edit rules</button><button class="btn ghost" data-act="export-summary">Export summary PDF</button><button class="btn ghost" data-act="export-csv">Ledger CSV</button></div></div>';
+  h += '<div class="card"><h4>Log end-of-day balance</h4>' +
+    '<div class="grid2"><label class="fld">Date<input id="eod-date" type="date"></label>' +
+    '<label class="fld">End-of-day balance ($)<input id="eod-bal" type="number" step="0.01"></label></div>' +
+    '<button class="btn acc" data-act="log-eod">Log day</button>' +
+    '<div class="eodlist">' + a.eod.slice().reverse().slice(0, 14).map(function (e, ri) {
+      var i = a.eod.length - 1 - ri, prev = i > 0 ? a.eod[i - 1].balance : a.start, d = e.balance - prev;
+      var over = a.daily > 0 && d < 0 && Math.abs(d) > a.daily;
+      return '<div class="eodrow"><span>' + esc(e.date) + '</span><span>' + fmt(e.balance) + '</span><span class="' + (d >= 0 ? "good" : "bad") + '">' + (d >= 0 ? "+" : "") + fmt(d).replace("$-", "-$") + (over ? " · OVER DAILY LIMIT" : "") + "</span></div>";
+    }).join("") + "</div></div>";
+  h += '<div class="card"><h4>Fees &amp; payouts</h4>' +
+    '<p class="tiny">Fees in ' + fmt(feesOf(a)) + " · Payouts out " + fmt(payoutsOf(a)) + " · Net " + fmt(payoutsOf(a) - feesOf(a)) + "</p>" +
+    '<div class="grid2"><label class="fld">Type<select id="led-kind"><option value="fee">Fee</option><option value="payout">Payout</option></select></label>' +
+    '<label class="fld">Amount ($)<input id="led-amt" type="number" step="0.01"></label></div>' +
+    '<label class="fld">Label<input id="led-label" type="text" placeholder="e.g. Evaluation fee"></label>' +
+    '<button class="btn acc" data-act="add-ledger">Add entry</button>' +
+    a.ledger.slice().reverse().map(function (l) { return '<div class="eodrow"><span>' + esc(l.date) + '</span><span>' + esc(l.label) + '</span><span class="' + (l.kind === "payout" ? "good" : "bad") + '">' + (l.kind === "payout" ? "+" : "−") + fmt(l.amount).slice(1) + "</span></div>"; }).join("") + "</div>";
+  document.getElementById("acct-detail").innerHTML = h;
+  var d = document.getElementById("eod-date"); if (d) d.value = new Date().toISOString().slice(0, 10);
+  bindActions(document.getElementById("acct-detail"));
+  show("acct");
+}
+
+function openEdit(id) {
+  editId = id || null;
+  var a = id ? byId(id) : { name: "", firm: "", start: 50000, target: 3000, maxDD: 2000, daily: 0, floor: "lock", cap: 0, minDays: 0 };
+  document.getElementById("edit-title").textContent = id ? "Edit account rules" : "New account";
+  document.getElementById("f-preset").value = "";
+  document.getElementById("preset-warn").style.display = "none";
+  document.getElementById("f-name").value = a.name; document.getElementById("f-firm").value = a.firm;
+  document.getElementById("f-start").value = a.start; document.getElementById("f-target").value = a.target;
+  document.getElementById("f-maxdd").value = a.maxDD; document.getElementById("f-daily").value = a.daily;
+  document.getElementById("f-floor").value = a.floor; document.getElementById("f-cap").value = a.cap;
+  document.getElementById("f-mindays").value = a.minDays;
+  document.getElementById("edit-danger").innerHTML = id ? '<button class="btn danger" data-act="delete-acct">Delete this account</button>' : "";
+  bindActions(document.getElementById("view-edit"));
+  show("edit");
+}
+document.getElementById("f-preset").addEventListener("change", function () {
+  var p = PRESETS[this.value]; if (!p) return;
+  document.getElementById("f-name").value = p.name; document.getElementById("f-firm").value = p.firm;
+  document.getElementById("f-start").value = p.start; document.getElementById("f-target").value = p.target;
+  document.getElementById("f-maxdd").value = p.maxDD; document.getElementById("f-daily").value = p.daily;
+  document.getElementById("f-floor").value = p.floor; document.getElementById("f-cap").value = p.cap;
+  document.getElementById("f-mindays").value = p.minDays;
+  var w = document.getElementById("preset-warn");
+  if (p.warn) { w.textContent = p.warn; w.style.display = "block"; } else w.style.display = "none";
+});
+
+function summaryCanvas(a) {
+  var c = document.createElement("canvas"); c.width = 1275; c.height = 1650;
+  var x = c.getContext("2d");
+  x.fillStyle = "#ffffff"; x.fillRect(0, 0, c.width, c.height);
+  x.fillStyle = "#0c1a14"; x.fillRect(0, 0, c.width, 150);
+  x.fillStyle = "#3ecf7a"; x.font = "700 54px sans-serif"; x.fillText("FundedFleet", 80, 95);
+  x.fillStyle = "#111"; x.font = "700 44px sans-serif"; x.fillText(a.name + " — " + a.firm, 80, 260);
+  x.font = "30px sans-serif"; x.fillStyle = "#333";
+  var lines = [
+    "Verdict: " + verdictOf(a), "Floor type: " + FLOOR_NAMES[a.floor],
+    "Start: " + fmt(a.start) + "   Current: " + fmt(a.current) + "   Peak: " + fmt(a.peak),
+    "Floor: " + fmt(floorOf(a)) + "   Room remaining: " + fmt(roomOf(a)),
+    "Target: " + fmt(a.target) + "   Progress: " + Math.round(progressOf(a) * 100) + "%",
+    "Best day: " + fmt(a.bestDay) + "   Days logged: " + a.eod.length + (a.minDays ? " of " + a.minDays + " minimum" : ""),
+    a.cap > 0 ? "Consistency cap " + a.cap + "% — profit needed for payout: " + fmt(requiredProfit(a)) : "No consistency cap set",
+    "Fees in: " + fmt(feesOf(a)) + "   Payouts out: " + fmt(payoutsOf(a)) + "   Net: " + fmt(payoutsOf(a) - feesOf(a))
+  ];
+  lines.forEach(function (l, i) { x.fillText(l, 80, 360 + i * 62); });
+  x.font = "24px sans-serif"; x.fillStyle = "#666";
+  x.fillText("End-of-day record only — not a live guard. Verify rules against the firm's current rulebook.", 80, 1560);
+  return c;
+}
+
+function bindActions(root) {
+  Array.prototype.forEach.call(root.querySelectorAll("[data-act]"), function (b) {
+    if (b.__bound) return; b.__bound = true;
+    b.addEventListener("click", function () {
+      var act = b.getAttribute("data-act");
+      if (act === "back") { renderHome(); show("home"); }
+      else if (act === "go-help") show("help");
+      else if (act === "new-acct") { if (accts.length >= 5) { toast("Five accounts is the fleet limit."); return; } openEdit(null); }
+      else if (act === "edit-acct") openEdit(curId);
+      else if (act === "save-acct") {
+        var vals = { name: document.getElementById("f-name").value.trim() || "Account", firm: document.getElementById("f-firm").value.trim() || "Firm",
+          start: parseFloat(document.getElementById("f-start").value) || 0, target: parseFloat(document.getElementById("f-target").value) || 0,
+          maxDD: parseFloat(document.getElementById("f-maxdd").value) || 0, daily: parseFloat(document.getElementById("f-daily").value) || 0,
+          floor: document.getElementById("f-floor").value, cap: parseFloat(document.getElementById("f-cap").value) || 0,
+          minDays: parseInt(document.getElementById("f-mindays").value, 10) || 0 };
+        if (editId) { var a = byId(editId); Object.keys(vals).forEach(function (k) { a[k] = vals[k]; }); if (a.current === undefined) {} }
+        else { vals.id = "a" + Date.now(); vals.current = vals.start; vals.peak = vals.start; vals.bestDay = 0; vals.eod = []; vals.ledger = []; accts.push(vals); curId = vals.id; }
+        saveJSON("accounts", accts); xpAction(); toast("Account saved."); if (editId) openAcct(editId); else openAcct(curId);
+      }
+      else if (act === "delete-acct") { accts = accts.filter(function (x) { return x.id !== editId; }); saveJSON("accounts", accts); toast("Account deleted."); renderHome(); show("home"); }
+      else if (act === "log-eod") {
+        var a2 = byId(curId); var bal = parseFloat(document.getElementById("eod-bal").value);
+        var date = document.getElementById("eod-date").value || new Date().toISOString().slice(0, 10);
+        if (isNaN(bal)) { toast("Enter the end-of-day balance."); return; }
+        var prev = a2.eod.length ? a2.eod[a2.eod.length - 1].balance : a2.start;
+        var dp = bal - prev; if (dp > a2.bestDay) a2.bestDay = dp;
+        a2.eod.push({ date: date, balance: bal }); a2.current = bal; if (bal > a2.peak) a2.peak = bal;
+        saveJSON("accounts", accts); xpAction(); toast("Day logged. Verdict: " + verdictOf(a2)); openAcct(curId);
+      }
+      else if (act === "add-ledger") {
+        var a3 = byId(curId); var amt = parseFloat(document.getElementById("led-amt").value);
+        if (isNaN(amt) || amt <= 0) { toast("Enter an amount."); return; }
+        a3.ledger.push({ date: new Date().toISOString().slice(0, 10), kind: document.getElementById("led-kind").value, label: document.getElementById("led-label").value.trim() || "Entry", amount: amt });
+        saveJSON("accounts", accts); xpAction(); openAcct(curId);
+      }
+      else if (act === "export-summary") { var a4 = byId(curId); exportPdfPages([summaryCanvas(a4)], a4.name.replace(/\W+/g, "-") + "-summary.pdf", 8.5, 11); xpAction(); }
+      else if (act === "export-csv") {
+        var a5 = byId(curId);
+        var csv = "date,kind,label,amount\n" + a5.ledger.map(function (l) { return [l.date, l.kind, '"' + l.label.replace(/"/g, '""') + '"', l.amount.toFixed(2)].join(","); }).join("\n");
+        exportText(csv, a5.name.replace(/\W+/g, "-") + "-ledger.csv"); xpAction();
+      }
+    });
+  });
+}
+document.getElementById("view-home").addEventListener("click", function () {});
+bindActions(document);
+Array.prototype.forEach.call(document.querySelectorAll("nav#tabs button"), function (b) {
+  b.addEventListener("click", function () { if (b.dataset.view === "home") renderHome(); show(b.dataset.view, true); });
+});
+window.__app = { accts: function () { return accts; }, floorOf: floorOf, roomOf: roomOf, progressOf: progressOf, verdictOf: verdictOf, requiredProfit: requiredProfit, byId: byId, presets: PRESETS, xpCount: function () { return XP.count(); } };
+renderHome(); show("home");
+
+</script>
+</body>
+</html>
